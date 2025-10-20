@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modo y Lugar de Articulación</title>
+    <style>
+        /* Estilos CSS */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            padding: 20px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            max-width: 950px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #6a0dad; /* Morado Oscuro */
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 1.8em;
+        }
+
+        .instructions {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 1px solid #6a0dad;
+            border-radius: 5px;
+            background-color: #e6e6fa; /* Lavanda Claro */
+        }
+        
+        .player-info {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .player-info input {
+            padding: 8px;
+            border: 1px solid #9370db;
+            border-radius: 5px;
+            font-family: Arial, sans-serif;
+            font-size: 1em;
+            width: 200px;
+            outline: none;
+        }
+
+        .crucigrama-grid {
+            /* 15 columnas (ancho) x 18 filas (alto) */
+            display: grid;
+            grid-template-columns: repeat(15, 1fr); 
+            gap: 1px;
+            border: 2px solid #6a0dad;
+            margin: 20px auto;
+            max-width: 100%;
+            overflow-x: auto;
+            align-self: center;
+            max-width: 550px; 
+        }
+
+        .cell {
+            width: 30px; 
+            height: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            position: relative;
+            box-sizing: border-box;
+            padding: 0;
+        }
+
+        .cell.empty {
+            background-color: #f4f4f9;
+            border: 1px solid #f4f4f9;
+        }
+
+        .cell input {
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-size: 1.2em;
+            border: none;
+            padding: 0;
+            margin: 0;
+            box-sizing: border-box;
+            text-transform: uppercase;
+            background-color: #fff;
+            color: #6a0dad;
+            outline: none;
+            cursor: text;
+        }
+        
+        .cell input:focus {
+            background-color: #f0e6ff;
+        }
+
+        .cell-number {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            font-size: 0.6em;
+            color: #6a0dad;
+            font-weight: bold;
+            pointer-events: none; 
+        }
+
+        .clues-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .clues-column {
+            width: 48%;
+            min-width: 250px;
+            margin-bottom: 20px;
+        }
+
+        .clues-column h2 {
+            color: #6a0dad;
+            border-bottom: 2px solid #9370db;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+
+        .clues-column ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .clues-column li {
+            margin-bottom: 10px;
+            font-size: 1em;
+            line-height: 1.4;
+        }
+
+        .clues-column span {
+            font-weight: bold;
+            color: #9370db;
+        }
+
+        .check-button {
+            display: block;
+            width: 200px;
+            padding: 10px;
+            margin: 20px auto;
+            background-color: #9370db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background-color 0.3s ease;
+        }
+
+        .check-button:hover {
+            background-color: #6a0dad;
+        }
+
+        #feedback {
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-top: 15px;
+            color: #6a0dad;
+        }
+        
+        /* Estilos para el confetti */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Media Queries para responsividad */
+        @media (max-width: 768px) {
+            .crucigrama-grid {
+                grid-template-columns: repeat(15, 1fr);
+                max-width: 90%;
+            }
+            .cell {
+                width: 20px;
+                height: 20px;
+            }
+            .cell input {
+                font-size: 0.8em;
+            }
+            .clues-column {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cell {
+                width: 18px;
+                height: 18px;
+            }
+            .cell-number {
+                font-size: 0.4em;
+            }
+            .cell input {
+                font-size: 0.7em;
+            }
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Modo y lugar de articulación de la fonética del español</h1>
+        <p class="instructions">¡Bienvenido! Llena las casillas del crucigrama con las palabras que corresponden a las definiciones. Las respuestas son correctas si se responden con mayúsculas, minúsculas o con/sin acentos. **No agregues espacios**.</p>
+        
+        <div class="player-info">
+            <label for="playerName">Tu Nombre:</label>
+            <input type="text" id="playerName" placeholder="Escribe aquí tu nombre">
+        </div>
+
+        <div id="crossword-container">
+            </div>
+
+        <button class="check-button" onclick="checkCrossword()">Verificar Respuestas</button>
+        <div id="feedback"></div>
+        
+        <div id="confetti-container" class="confetti-container"></div>
+
+        <div class="clues-section">
+            <div class="clues-column">
+                <h2>Horizontales</h2>
+                <ul id="horizontal-clues">
+                    </ul>
+            </div>
+            <div class="clues-column">
+                <h2>Verticales</h2>
+                <ul id="vertical-clues">
+                    </ul>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Confetti function (Simplified implementation)
+        const confetti = (containerId) => {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const N_CONFETTI = 50;
+            const colors = ['#9370db', '#6a0dad', '#ffffff', '#e6e6fa']; // Tonos morados y blancos
+
+            for (let i = 0; i < N_CONFETTI; i++) {
+                const piece = document.createElement('div');
+                piece.style.width = `${Math.random() * 10 + 5}px`;
+                piece.style.height = `${Math.random() * 10 + 5}px`;
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.position = 'absolute';
+                piece.style.left = `${Math.random() * 100}vw`;
+                piece.style.top = `${Math.random() * -10}px`; 
+                piece.style.opacity = Math.random();
+                piece.style.transform = `rotate(${Math.random() * 360}deg)`;
+                
+                // Animación (Keyframes)
+                const animationDuration = Math.random() * 3 + 2; // 2 to 5 seconds
+                const fallHeight = window.innerHeight + 100;
+
+                piece.animate([
+                    { transform: `translate3d(0, 0, 0) rotate(${Math.random() * 360}deg)` },
+                    { transform: `translate3d(${Math.random() * 1000 - 500}px, ${fallHeight}px, 0) rotate(${Math.random() * 1000}deg)` }
+                ], {
+                    duration: animationDuration * 1000,
+                    easing: 'ease-in',
+                    fill: 'forwards'
+                });
+
+                container.appendChild(piece);
+            }
+            
+            // Limpiar el confetti después de un tiempo
+            setTimeout(() => {
+                container.innerHTML = '';
+            }, 5000);
+        };
+    </script>
+
+    <script>
+        // Definiciones y respuestas
+        const allWords = [
+            { word: "MODO", clue: "1. Es el lugar en donde los órganos fonadores se juntan para reproducir un sonido.", num: 1 },
+            { word: "LUGAR", clue: "2. Es la forma en la que sale el aire cuando es pronunciada una consonante.", num: 2 },
+            { word: "SONORIDAD", clue: "3. Se refiere a la vibración de las cuerdas vocales al pronunciar una consonante.", num: 3 },
+            { word: "BILABIAL", clue: "4. Uso de ambos labios.", num: 4 },
+            { word: "LABIODENTAL", clue: "5. Uso del labio inferior y los dientes superiores.", num: 5 },
+            { word: "LINGUODENTAL", clue: "6. La lengua toca la parte trasera de los dientes superiores.", num: 6 },
+            { word: "PLOSIVAS", clue: "7. Consonantes cuya producción generan mayor o menor obstaculización en la boca.", num: 7 },
+            { word: "OCLUSIVO", clue: "8. Se produce una explosión al sacar el aire.", num: 8 },
+            { word: "NOPLOSIVAS", clue: "9. Consonantes cuya producción es más directa.", num: 9 }, 
+            { word: "NASAL", clue: "10. Parte del aire sale por la nariz.", num: 10 },
+            { word: "LATERAL", clue: "11. La lengua hace que el aire salga por ambos lados de la boca.", num: 11 },
+            { word: "VIBRANTE", clue: "12. Los sonidos son producidos por la vibración de la lengua.", num: 12 },
+            { word: "SONORO", clue: "13. Sonoridad producida por la vibración de cuerdas vocales.", num: 13 },
+            { word: "SORDO", clue: "14. No hay vibración de las cuerdas vocales.", num: 14 },
+            { word: "LINGUOALVEOLAR", clue: "15. La lengua toca los alveolos superiores.", num: 15 }
+        ];
+
+        // Palabras para Pistas (Filtrado según la lista)
+        // Vertical: 1, 4, 7, 9, 13, 15
+        const verticalWordsData = allWords.filter(w => [1, 4, 7, 9, 13, 15].includes(w.num));
+        // Horizontal: 2, 3, 5, 6, 8, 10, 11, 12, 14
+        const horizontalWordsData = allWords.filter(w => [2, 3, 5, 6, 8, 10, 11, 12, 14].includes(w.num));
+
+
+        // Dimensiones de la cuadrícula: 18 filas (alto) x 15 columnas (ancho)
+        const GRID_ROWS = 18;
+        const GRID_COLS = 15;
+        let grid = Array(GRID_ROWS).fill(null).map(() => Array(GRID_COLS).fill(null));
+
+        // NOTA: En la lógica de coordenadas, Row 1 es índice 0, Col 1 es índice 0.
+        // Fila 18 = índice 17; Columna 15 = índice 14.
+
+        const placement = {
+            // Vertical (V)
+            1: { word: 'MODO', startRow: 4, startCol: 3, direction: 'V', num: 1 },        // C4, F5 -> (3, 4)
+            4: { word: 'BILABIAL', startRow: 10, startCol: 11, direction: 'V', num: 4 },  // C12, F11 -> (10, 11)
+            7: { word: 'PLOSIVAS', startRow: 1, startCol: 14, direction: 'V', num: 7 },   // C15, F2 -> (1, 14)
+            9: { word: 'NOPLOSIVAS', startRow: 0, startCol: 0, direction: 'V', num: 9 },  // C1, F1 -> (0, 0)
+            13: { word: 'SONORO', startRow: 10, startCol: 7, direction: 'V', num: 13 },   // C8, F11 -> (10, 7)
+            15: { word: 'LINGUOALVEOLAR', startRow: 0, startCol: 5, direction: 'V', num: 15 }, // C6, F1 -> (0, 5)
+
+            // Horizontal (H)
+            2: { word: 'LUGAR', startRow: 7, startCol: 5, direction: 'H', num: 2 },       // C6, F8 -> (7, 5)
+            3: { word: 'SONORIDAD', startRow: 5, startCol: 2, direction: 'H', num: 3 },   // C3, F6 -> (5, 2)
+            5: { word: 'LABIODENTAL', startRow: 17, startCol: 1, direction: 'H', num: 5 },// C2, F18 -> (17, 1)
+            6: { word: 'LINGUODENTAL', startRow: 2, startCol: 3, direction: 'H', num: 6 },// C4, F3 -> (2, 3)
+            8: { word: 'OCLUSIVO', startRow: 1, startCol: 0, direction: 'H', num: 8 },    // C1, F2 -> (1, 0)
+            10: { word: 'NASAL', startRow: 12, startCol: 7, direction: 'H', num: 10 },    // C8, F13 -> (12, 7)
+            11: { word: 'LATERAL', startRow: 0, startCol: 5, direction: 'H', num: 11 },   // C6, F1 -> (0, 5) - **Intersección clave (L, A, T, E, R, A, L)**
+            12: { word: 'VIBRANTE', startRow: 8, startCol: 5, direction: 'H', num: 12 },  // C6, F9 -> (8, 5)
+            14: { word: 'SORDO', startRow: 13, startCol: 3, direction: 'H', num: 14 }     // C4, F14 -> (13, 3)
+        };
+
+        /**
+         * Función auxiliar para limpiar la palabra de acentos, mayúsculas y minúsculas para la verificación.
+         */
+        const normalize = (text) => {
+            if (!text) return '';
+            return text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+        };
+
+        // Llenar la cuadrícula con las palabras y registrar las pistas para cada celda.
+        Object.keys(placement).forEach(key => {
+            const data = placement[key];
+            for (let i = 0; i < data.word.length; i++) {
+                let row = data.startRow + (data.direction === 'V' ? i : 0);
+                let col = data.startCol + (data.direction === 'H' ? i : 0);
+
+                if (row < GRID_ROWS && col < GRID_COLS) {
+                    if (!grid[row][col]) {
+                        grid[row][col] = { 
+                            char: data.word[i], 
+                            num: (i === 0) ? data.num : null, 
+                            directions: [data.direction] 
+                        };
+                    } else {
+                        // Intersección
+                        grid[row][col].char = data.word[i]; 
+                        if (i === 0) {
+                            grid[row][col].num = data.num;
+                        }
+                        if (!grid[row][col].directions) {
+                            grid[row][col].directions = [];
+                        }
+                        if (!grid[row][col].directions.includes(data.direction)) {
+                            grid[row][col].directions.push(data.direction);
+                        }
+                    }
+                }
+            }
+        });
+
+
+        // Función para generar el HTML de la cuadrícula
+        function createCrosswordGrid() {
+            const container = document.getElementById('crossword-container');
+            const gridElement = document.createElement('div');
+            gridElement.className = 'crucigrama-grid';
+            gridElement.style.gridTemplateColumns = `repeat(${GRID_COLS}, 1fr)`;
+
+            for (let r = 0; r < GRID_ROWS; r++) {
+                for (let c = 0; c < GRID_COLS; c++) {
+                    const cellData = grid[r][c];
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+
+                    if (cellData) {
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.maxLength = 1;
+                        input.dataset.row = r;
+                        input.dataset.col = c;
+                        input.dataset.directions = cellData.directions.join(',');
+                        input.id = `cell-${r}-${c}`;
+                        
+                        // Lógica de avance automático del cursor
+                        input.addEventListener('input', function(e) {
+                            this.value = this.value.toUpperCase().trim().replace(/[^A-ZÁÉÍÓÚÑ]/g, '').substring(0, 1);
+                            
+                            if (this.value.length === 1) {
+                                const currentRow = parseInt(this.dataset.row);
+                                const currentCol = parseInt(this.dataset.col);
+                                
+                                let directions = this.dataset.directions.split(',');
+                                // Prioridad: Horizontal > Vertical
+                                let targetDirection = directions.includes('H') ? 'H' : (directions.includes('V') ? 'V' : null);
+                                
+                                let nextRow = currentRow;
+                                let nextCol = currentCol;
+                                
+                                if (targetDirection === 'H') {
+                                    nextRow = currentRow;
+                                    nextCol = currentCol + 1;
+                                } else if (targetDirection === 'V') {
+                                    nextRow = currentRow + 1;
+                                    nextCol = currentCol;
+                                } 
+                                
+                                let nextInput = null;
+
+                                if (nextRow < GRID_ROWS && nextCol < GRID_COLS && grid[nextRow] && grid[nextRow][nextCol]) {
+                                    nextInput = document.getElementById(`cell-${nextRow}-${nextCol}`);
+                                }
+
+                                // Si el avance principal falla, buscar el siguiente input lleno para enfocar
+                                if (!nextInput) {
+                                    let found = false;
+                                    for (let searchR = currentRow; searchR < GRID_ROWS; searchR++) {
+                                        for (let searchC = (searchR === currentRow ? currentCol + 1 : 0); searchC < GRID_COLS; searchC++) {
+                                            const cellId = `cell-${searchR}-${searchC}`;
+                                            const cell = document.getElementById(cellId);
+                                            if (cell) {
+                                                cell.focus();
+                                                found = true;
+                                                break;
+                                            }
+                                        }
+                                        if (found) break;
+                                    }
+                                } else {
+                                    nextInput.focus();
+                                }
+                            }
+                        });
+
+
+                        cell.appendChild(input);
+
+                        if (cellData.num) {
+                            const numSpan = document.createElement('span');
+                            numSpan.className = 'cell-number';
+                            numSpan.textContent = cellData.num;
+                            cell.appendChild(numSpan);
+                        }
+                    } else {
+                        cell.classList.add('empty');
+                    }
+                    gridElement.appendChild(cell);
+                }
+            }
+            container.appendChild(gridElement);
+        }
+
+        // Función para generar las pistas
+        function createClues() {
+            const horizontalUl = document.getElementById('horizontal-clues');
+            const verticalUl = document.getElementById('vertical-clues');
+
+            horizontalWordsData.forEach(wordData => {
+                const clueElement = document.createElement('li');
+                clueElement.innerHTML = `<span>${wordData.num}.</span> ${wordData.clue.substring(wordData.clue.indexOf('.') + 1).trim()}`;
+                horizontalUl.appendChild(clueElement);
+            });
+
+            verticalWordsData.forEach(wordData => {
+                const clueElement = document.createElement('li');
+                clueElement.innerHTML = `<span>${wordData.num}.</span> ${wordData.clue.substring(wordData.clue.indexOf('.') + 1).trim()}`;
+                verticalUl.appendChild(clueElement);
+            });
+        }
+
+
+        // Función de verificación
+        function checkCrossword() {
+            let correctCount = 0;
+            let totalCells = 0;
+            let allCorrect = true;
+
+            for (let r = 0; r < GRID_ROWS; r++) {
+                for (let c = 0; c < GRID_COLS; c++) {
+                    const cellData = grid[r][c];
+                    if (cellData) {
+                        totalCells++;
+                        const inputElement = document.getElementById(`cell-${r}-${c}`);
+                        
+                        const enteredChar = normalize(inputElement.value);
+                        const correctChar = normalize(cellData.char);
+
+                        if (enteredChar === correctChar) {
+                            correctCount++;
+                            inputElement.style.backgroundColor = '#ccffcc';
+                            inputElement.style.color = '#006400';
+                        } else {
+                            allCorrect = false;
+                            if (enteredChar.length > 0) {
+                                inputElement.style.backgroundColor = '#ffcccc';
+                                inputElement.style.color = '#8b0000';
+                            } else {
+                                inputElement.style.backgroundColor = '#ffffff';
+                                inputElement.style.color = '#6a0dad';
+                            }
+                        }
+                    }
+                }
+            }
+
+            const feedbackElement = document.getElementById('feedback');
+            const playerName = document.getElementById('playerName').value.trim() || 'Jugador';
+
+            if (allCorrect && totalCells > 0) {
+                feedbackElement.innerHTML = `<strong>¡Felicidades, ${playerName}!</strong> 🎉`;
+                feedbackElement.style.color = '#6a0dad';
+                confetti('confetti-container'); // Iniciar el confetti
+            } else if (totalCells === 0) {
+                 feedbackElement.textContent = 'No hay celdas para verificar.';
+                 feedbackElement.style.color = '#6a0dad';
+            } else {
+                feedbackElement.textContent = `Tienes ${correctCount} de ${totalCells} letras correctas. Sigue intentándolo. 🤔`;
+                feedbackElement.style.color = '#ff4500'; 
+            }
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', () => {
+            createCrosswordGrid();
+            createClues();
+        });
+    </script>
+</body>
+</html>
